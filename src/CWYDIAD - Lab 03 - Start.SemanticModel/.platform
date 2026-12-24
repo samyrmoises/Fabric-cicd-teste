@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CWYDIAD - Lab 03 - Start"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ed3916c3-4164-4f98-afc2-fb55e4d83eca"
+  }
+}

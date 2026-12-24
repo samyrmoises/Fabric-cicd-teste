@@ -1,0 +1,147 @@
+/// This Purchase Orders table captures individual line items from purchase orders submitted within the organization. Each row represents a specific product ordered, including the quantity requested, the date of the order, and the employee who initiated the request. It supports analysis of procurement trends, supplier demand, and employee purchasing behavior. Key columns include ProductID, QuantityOrdered, OrderDate, and EmployeeID. This table links to Products, Employees, and PurchaseOrders tables to enable detailed reporting across procurement workflows. 
+table 'Purchase Orders'
+	lineageTag: e1c986c0-ff1a-45bc-8d55-f4c4c61a468e
+
+	measure 'Total Purchases' = SUMX('Purchase Orders', 'Purchase Orders'[OrderedOuters]*'Purchase Orders'[ExpectedUnitPricePerOuter])
+		lineageTag: 8c8f2206-cfa9-4fa7-a9dc-41087d268a42
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg PO' = DIVIDE([Total Purchases], [Purchase Orders])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b3b32e59-3cb5-4e63-a11c-23dcb39d5d36
+
+	measure 'In Stock' = [PO Units in Stock]-[Total Units Sold]
+		formatString: #,0
+		isHidden
+		lineageTag: 160d1155-ce41-4c5c-90cf-46097b525976
+
+		changedProperty = IsHidden
+
+	measure 'PO Units' = SUM('Purchase Orders'[OrderedOuters])
+		formatString: #,0
+		lineageTag: e57bfa22-b25c-4acd-ac5a-e8290ac6e339
+
+	measure 'PO Units in Stock' = sumX(filter('Purchase Orders', 'Purchase Orders'[ExpectedDeliveryDate]<TODAY()), 'Purchase Orders'[OrderedOuters])
+		lineageTag: c46240bd-1a82-4924-825f-99aee78aebd0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PO Units Planned' = SUMX(filter('Purchase Orders', 'Purchase Orders'[ExpectedDeliveryDate]>=today()), 'Purchase Orders'[OrderedOuters])
+		formatString: #,0
+		lineageTag: 8f515a29-f23b-4ca2-9fe9-003a55c73d47
+
+	/// Counts the number of unique purchase orders by calculating the distinct count of PurchaseOrderID in the Purchase Orders table.
+	measure 'Purchase Orders' = DISTINCTCOUNT('Purchase Orders'[PurchaseOrderID])
+		formatString: #,0
+		lineageTag: b3322faa-0cd7-4f35-a9d2-e329f01c82f9
+
+	column PurchaseOrderID
+		dataType: int64
+		lineageTag: 66a15f71-423a-4098-9fb6-3eca8d2fdb9d
+		summarizeBy: count
+		sourceColumn: PurchaseOrderID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// The calendar date when the purchase order was submitted by an employee.
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 36a580b4-ebe6-48ea-bd73-0409c25b08fc
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ContactPersonID
+		dataType: int64
+		lineageTag: a17c95b7-cbaa-4034-a7ea-c90d4d575213
+		summarizeBy: count
+		sourceColumn: ContactPersonID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ExpectedDeliveryDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3184d447-5e85-4ec2-8ab2-407222dde6d4
+		summarizeBy: none
+		sourceColumn: ExpectedDeliveryDate
+
+		variation Variation
+			isDefault
+			relationship: 9ecb5c43-e0a6-4cb1-9ffa-9380273bc707
+			defaultHierarchy: LocalDateTable_26f52010-5d90-4c5c-83d1-f853724817b0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PurchaseOrderLineID
+		dataType: int64
+		lineageTag: 58427206-a3f6-454b-83a6-cb703d3065af
+		summarizeBy: count
+		sourceColumn: PurchaseOrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column StockItemID
+		dataType: int64
+		lineageTag: 8ea13e0b-d076-4371-af3b-6a93d60e5111
+		summarizeBy: none
+		sourceColumn: StockItemID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OrderedOuters
+		dataType: double
+		formatString: #,0
+		lineageTag: 31551221-5f57-4389-9caf-ad493491fb56
+		summarizeBy: sum
+		sourceColumn: OrderedOuters
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExpectedUnitPricePerOuter
+		dataType: double
+		lineageTag: 20d5fecf-2c9e-4ea4-9960-4908a456e5a7
+		summarizeBy: sum
+		sourceColumn: ExpectedUnitPricePerOuter
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Purchase Orders' = m
+		mode: import
+		queryGroup: SnowflakeData
+		source =
+				let
+				    Source = Snowflake.Databases("dlhdzca-bab11165.snowflakecomputing.com","READONLY"),
+				    FABRIKAM_SUPPLIERS_Database = Source{[Name="FABRIKAM_SUPPLIERS",Kind="Database"]}[Data],
+				    PUBLIC_Schema = FABRIKAM_SUPPLIERS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+				    ORDERS_Table = PUBLIC_Schema{[Name="ORDERS",Kind="Table"]}[Data],
+				    #"Merged Queries" = Table.NestedJoin(ORDERS_Table, {"PurchaseOrderID"}, POLineItems, {"PurchaseOrderID"}, "PO Line Items", JoinKind.Inner),
+				    #"Expanded PO Line Items" = Table.ExpandTableColumn(#"Merged Queries", "PO Line Items", {"PurchaseOrderLineID", "StockItemID", "OrderedOuters", "ReceivedOuters", "ExpectedUnitPricePerOuter"}, {"PurchaseOrderLineID", "StockItemID", "OrderedOuters", "ReceivedOuters", "ExpectedUnitPricePerOuter"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded PO Line Items",{{"ContactPersonID", Int64.Type}, {"SupplierID", Int64.Type}, {"PurchaseOrderID", Int64.Type}, {"PurchaseOrderLineID", Int64.Type}, {"StockItemID", Int64.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"PurchaseOrderID", "OrderDate", "ContactPersonID", "ExpectedDeliveryDate", "PurchaseOrderLineID", "StockItemID", "OrderedOuters", "ExpectedUnitPricePerOuter"})
+				in
+				    #"Removed Other Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,248 @@
+table Product
+	lineageTag: 16883573-b062-4414-aef7-90f3bc63ceb8
+
+	measure 'Highest Sold StockName' = ```
+			
+			    VAR _TopProduct =
+			      TOPN(
+			        1,                      // Only the top record
+			        ALL('Product'),         // Evaluate over all products
+			        [Total Units Sold],                // Order by the [Units] measure from Sales
+			        DESC                    // Descending order to get the highest sold units
+			      )
+			    RETURN
+			      MAXX(
+			        _TopProduct,
+			        'Product'[StockItemName]  // Retrieve the StockItemName for the top product 
+			      )
+			
+			
+			```
+		lineageTag: e0ccb468-0991-4879-be0d-202ec6ee562e
+
+	measure 'Top N1 Sales' = ```
+			
+			    VAR _ProductRank = RANKX(ALL('Product'), [Sales], , DESC)
+			    RETURN IF(_ProductRank = 1, [Sales])
+			    
+			
+			```
+		lineageTag: 92dc2482-6330-4a9b-adc4-fd50540353f9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BestSellingUnitPrice = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,
+			        ALL('Product'),  // Consider all products
+			        [Sales],         // Rank by total sales from the Sales table
+			        DESC             // Descending order to get the best selling product
+			      )
+			    RETURN
+			      MAXX(TopProduct, 'Product'[UnitPrice])  // Retrieve the unit price of the top product
+			
+			```
+		lineageTag: 4dc497ba-c929-47a1-9e26-13f535c7f405
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Unit price of most sold unit' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,
+			        ALL('Product'),
+			        [Total Units Sold], // [Units] is a measure from the Sales table that sums the quantity sold
+			        DESC
+			      )
+			    RETURN
+			      MAXX(TopProduct, 'Product'[UnitPrice])
+			      
+			
+			```
+		lineageTag: fcd3e330-52a2-4895-a424-a9563a92b1cb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Highest sold product name' = ```
+			
+			    VAR _TopProduct =
+			      TOPN(
+			        1,                         // Retrieve only the top product
+			        ALL('Product'),            // Evaluate over all products
+			        [Sales],                   // Rank products based on the total Sales measure
+			        DESC                       // Descending order so the best selling product comes first
+			      )
+			    RETURN
+			      MAXX(                       // Extract the StockItemName of the top product
+			        _TopProduct,
+			        'Product'[StockItemName]
+			      )
+			
+			
+			```
+		lineageTag: be4bb990-cf9f-4567-a590-a9cac675da84
+
+	measure 'Supplier Sales' = ```
+			
+			CALCULATE(
+			    [Sales]
+			)
+			
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: f1f3958e-4cd4-49d5-9c42-046659c040a5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column StockItemID
+		dataType: int64
+		formatString: 0
+		lineageTag: 3137e4e6-5d9e-4375-9df8-70c4eca1e1e8
+		summarizeBy: none
+		sourceColumn: StockItemID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StockItemName
+		dataType: string
+		lineageTag: 7b9f5b42-2cdf-4a27-80a9-587f61c58fb7
+		summarizeBy: none
+		sourceColumn: StockItemName
+
+		annotation SummarizationSetBy = Automatic
+
+	column SupplierID
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a6cd163-f55f-45a7-990a-e6396b390662
+		summarizeBy: count
+		sourceColumn: SupplierID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Size
+		dataType: string
+		lineageTag: 2b8219e5-46cd-42cc-bf93-eef8ff33cf6c
+		summarizeBy: none
+		sourceColumn: Size
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsChillerStock
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4e98e508-c858-4bb5-a1fd-76672a7f2344
+		summarizeBy: none
+		sourceColumn: IsChillerStock
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxRate
+		dataType: int64
+		formatString: 0
+		lineageTag: ce6715ad-d021-4816-9394-a7392afb6831
+		summarizeBy: sum
+		sourceColumn: TaxRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b126e482-daea-41f0-bac8-057de7c0e195
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecommendedRetailPrice
+		dataType: double
+		isHidden
+		lineageTag: 19fabe75-25cd-4733-ac1b-bae614a4a359
+		summarizeBy: sum
+		sourceColumn: RecommendedRetailPrice
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TypicalWeightPerUnit
+		dataType: double
+		lineageTag: e02fe50e-3bc8-4710-a2e0-57d268dc4377
+		summarizeBy: sum
+		sourceColumn: TypicalWeightPerUnit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column StockGroupName
+		dataType: string
+		lineageTag: e3ee557d-87cb-4201-bc19-ce7bec1f6b7d
+		summarizeBy: none
+		sourceColumn: StockGroupName
+
+		annotation SummarizationSetBy = Automatic
+
+	column StockGroupID
+		dataType: int64
+		formatString: 0
+		lineageTag: 99207ec9-b45c-4f7e-bf65-d1342893c0c6
+		summarizeBy: count
+		sourceColumn: StockGroupID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SupplierName
+		dataType: string
+		lineageTag: 20d2bd83-207a-4938-b5bc-73ae4e7b5e0b
+		summarizeBy: none
+		sourceColumn: SupplierName
+
+		annotation SummarizationSetBy = Automatic
+
+	column WebsiteURL
+		dataType: string
+		lineageTag: fecad437-7b44-4ccb-a591-768281e140b9
+		summarizeBy: none
+		sourceColumn: WebsiteURL
+
+		annotation SummarizationSetBy = Automatic
+
+	column SupplierCategoryName
+		dataType: string
+		lineageTag: 554087f3-5a05-47ee-8cf2-600a2535d0ba
+		summarizeBy: none
+		sourceColumn: SupplierCategoryName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		queryGroup: ADLSData
+		source =
+				let
+				  Source = #"ADLS Base Folder",
+				    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Warehouse.StockItems")),
+				    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Warehouse StockItems/_0-3cb21e23-d47d-472a-bf7c-918c32fbfee6-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Warehouse.StockItems/",Name="0-3cb21e23-d47d-472a-bf7c-918c32fbfee6-0.parquet"]}[Content],
+				    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Warehouse StockItems/_0-3cb21e23-d47d-472a-bf7c-918c32fbfee6-0 parquet"),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Imported Parquet", {{"StockItemID", Int64.Type}, {"StockItemName", type text}, {"SupplierID", Int64.Type}, {"ColorID", Int64.Type}, {"UnitPackageID", Int64.Type}, {"OuterPackageID", Int64.Type}, {"Brand", type text}, {"Size", type text}, {"LeadTimeDays", Int64.Type}, {"QuantityPerOuter", Int64.Type}, {"IsChillerStock", type logical}, {"Barcode", type text}, {"TaxRate", Int64.Type}, {"UnitPrice", type number}, {"RecommendedRetailPrice", type number}, {"TypicalWeightPerUnit", type number}, {"MarketingComments", type text}, {"SearchDetails", type text}, {"LastEditedBy", Int64.Type}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed column type", {"StockItemID"}, ProductItemGroup, {"StockItemID"}, "Product Item Group", JoinKind.LeftOuter),
+				    #"Expanded Product Item Group" = Table.ExpandTableColumn(#"Merged Queries", "Product Item Group", {"StockGroupID"}, {"StockGroupID"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Expanded Product Item Group", {"StockGroupID"}, ProductGroups, {"StockGroupID"}, "Product Groups", JoinKind.LeftOuter),
+				    #"Expanded Product Groups" = Table.ExpandTableColumn(#"Merged Queries1", "Product Groups", {"StockGroupName"}, {"StockGroupName"}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Expanded Product Groups",{"StockItemID", "StockItemName", "SupplierID", "Size", "IsChillerStock", "TaxRate", "UnitPrice", "RecommendedRetailPrice", "TypicalWeightPerUnit", "StockGroupID", "StockGroupName"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Removed Other Columns", {"SupplierID"}, Supplier, {"SupplierID"}, "Supplier", JoinKind.LeftOuter),
+				    #"Expanded Supplier" = Table.ExpandTableColumn(#"Merged Queries2", "Supplier", {"SupplierName", "WebsiteURL", "SupplierCategoryName"}, {"SupplierName", "WebsiteURL", "SupplierCategoryName"})
+				in
+				    #"Expanded Supplier"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

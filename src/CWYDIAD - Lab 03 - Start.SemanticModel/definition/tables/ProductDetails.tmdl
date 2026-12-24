@@ -1,0 +1,51 @@
+table ProductDetails
+	lineageTag: 04e85094-190f-4f69-b26a-20f25b9b7fe1
+
+	column StockItemID
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c0b75a1-bf24-4cc3-ae18-43e4938a8447
+		summarizeBy: none
+		sourceColumn: StockItemID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryOfManufacture
+		dataType: string
+		lineageTag: 52302d34-cc87-4002-85ac-c45d92e99f4b
+		summarizeBy: none
+		sourceColumn: CountryOfManufacture
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tags
+		dataType: string
+		lineageTag: 06c73e9c-9051-429b-8432-ec51167cd7ad
+		summarizeBy: none
+		sourceColumn: Tags
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ProductDetails = m
+		mode: import
+		queryGroup: ADLSData
+		source =
+				let
+				    Source = #"ADLS Base Folder",
+				    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Warehouse.StockItems")),
+				    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Warehouse StockItems/_0-3cb21e23-d47d-472a-bf7c-918c32fbfee6-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Warehouse.StockItems/",Name="0-3cb21e23-d47d-472a-bf7c-918c32fbfee6-0.parquet"]}[Content],
+				    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Warehouse StockItems/_0-3cb21e23-d47d-472a-bf7c-918c32fbfee6-0 parquet"),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Imported Parquet", {{"StockItemID", Int64.Type}, {"StockItemName", type text}, {"SupplierID", Int64.Type}, {"ColorID", Int64.Type}, {"UnitPackageID", Int64.Type}, {"OuterPackageID", Int64.Type}, {"Brand", type text}, {"Size", type text}, {"LeadTimeDays", Int64.Type}, {"QuantityPerOuter", Int64.Type}, {"IsChillerStock", type logical}, {"Barcode", type text}, {"TaxRate", Int64.Type}, {"UnitPrice", type number}, {"RecommendedRetailPrice", type number}, {"TypicalWeightPerUnit", type number}, {"MarketingComments", type text}, {"SearchDetails", type text}, {"LastEditedBy", Int64.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed column type",{"StockItemID", "CustomFields"}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Removed Other Columns",{{"CustomFields", Text.Trim, type text}}),
+				    #"Parsed JSON" = Table.TransformColumns(#"Trimmed Text",{{"CustomFields", Json.Document}}),
+				    #"Expanded CustomFields" = Table.ExpandRecordColumn(#"Parsed JSON", "CustomFields", {"CountryOfManufacture", "Tags"}, {"CountryOfManufacture", "Tags"}),
+				    #"Expanded Tags" = Table.ExpandListColumn(#"Expanded CustomFields", "Tags"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Tags",{{"Tags", type text}, {"CountryOfManufacture", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

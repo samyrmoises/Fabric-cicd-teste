@@ -1,0 +1,355 @@
+expression 'ADLS Base Folder' =
+		let
+		  Source = AzureStorage.DataLake("https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25"),
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Extension] = ".parquet"))
+		in
+		    #"Filtered Rows"
+	lineageTag: de03e804-eeac-4be0-8d17-9bb38bda250e
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Cities =
+		let
+		  Source = #"ADLS Base Folder",
+		  #"Filtered rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Application.Cities")),
+		  Navigation = #"Filtered rows"{[#"Folder Path" = "https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Application.Cities/", Name = "0-4057482e-0e2f-4005-b2b8-8ec0b03caec0-0.parquet"]}[Content],
+		  #"Imported Parquet" = Parquet.Document(Navigation)
+		in
+		  #"Imported Parquet"
+	lineageTag: cc59e406-7d1d-49b3-a241-c15ad4db76ee
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Countries =
+		let
+		  Source = #"ADLS Base Folder",
+		  #"Filtered rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Application.Countries")),
+		  Navigation = #"Filtered rows"{[#"Folder Path" = "https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Application.Countries/", Name = "0-3069220e-4f99-41cb-9296-7a9395470715-0.parquet"]}[Content],
+		  #"Imported Parquet" = Parquet.Document(Navigation)
+		in
+		  #"Imported Parquet"
+	lineageTag: fd83e4c2-db36-42a7-9398-474a41de01ea
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression States =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Application.StateProvinces")),
+		    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Application StateProvinces/_0-fe2fd5a5-536d-4b11-90db-35623412328d-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Application.StateProvinces/",Name="0-fe2fd5a5-536d-4b11-90db-35623412328d-0.parquet"]}[Content],
+		    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Application StateProvinces/_0-fe2fd5a5-536d-4b11-90db-35623412328d-0 parquet")
+		in
+		    #"Imported Parquet"
+	lineageTag: 5af8cc94-f711-4f65-a225-228940f88f13
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression BuyingGroups =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Sales.BuyingGroups")),
+		    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Sales BuyingGroups/_0-0e89249b-d892-420e-815d-334d3138b777-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Sales.BuyingGroups/",Name="0-0e89249b-d892-420e-815d-334d3138b777-0.parquet"]}[Content],
+		    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Sales BuyingGroups/_0-0e89249b-d892-420e-815d-334d3138b777-0 parquet")
+		in
+		    #"Imported Parquet"
+	lineageTag: 366de15b-fa02-4c3d-8d01-f75f687faf77
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression SupplierCategories =
+		let
+		    Source = Snowflake.Databases("dlhdzca-bab11165.snowflakecomputing.com","READONLY"),
+		    FABRIKAM_SUPPLIERS_Database = Source{[Name="FABRIKAM_SUPPLIERS",Kind="Database"]}[Data],
+		    PUBLIC_Schema = FABRIKAM_SUPPLIERS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+		    SUPPLIER_CATEGORIES_Table = PUBLIC_Schema{[Name="SUPPLIER_CATEGORIES",Kind="Table"]}[Data],
+		    #"Removed Duplicates" = Table.Distinct(SUPPLIER_CATEGORIES_Table, {"SupplierCategoryID"})
+		in
+		    #"Removed Duplicates"
+	lineageTag: 619fab37-6842-48ba-8a41-0cd511ea0e2c
+	queryGroup: SnowflakeData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Suppliers =
+		let
+		    Source = Snowflake.Databases("dlhdzca-bab11165.snowflakecomputing.com","READONLY"),
+		    FABRIKAM_SUPPLIERS_Database = Source{[Name="FABRIKAM_SUPPLIERS",Kind="Database"]}[Data],
+		    PUBLIC_Schema = FABRIKAM_SUPPLIERS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+		    SUPPLIERS_Table = PUBLIC_Schema{[Name="SUPPLIERS",Kind="Table"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(SUPPLIERS_Table,{{"SupplierCategoryID", Int64.Type}})
+		in
+		    #"Changed Type"
+	lineageTag: ba176031-9fea-4944-80c8-7c4a99b7ae6a
+	queryGroup: SnowflakeData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression InvoiceLineItems =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Sales.InvoiceLines")),
+		    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Sales InvoiceLines/_0-6b82e225-afcc-45a7-adac-7027dc1ef781-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Sales.InvoiceLines/",Name="0-6b82e225-afcc-45a7-adac-7027dc1ef781-0.parquet"]}[Content],
+		    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Sales InvoiceLines/_0-6b82e225-afcc-45a7-adac-7027dc1ef781-0 parquet")
+		in
+		    #"Imported Parquet"
+	lineageTag: f5764f8e-af0c-4732-8575-2c4de70f314d
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ProductGroups =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Warehouse.StockGroups")),
+		    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Warehouse StockGroups/_0-1e3e3017-014a-4759-9fc0-0e0c21868d19-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Warehouse.StockGroups/",Name="0-1e3e3017-014a-4759-9fc0-0e0c21868d19-0.parquet"]}[Content],
+		    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Warehouse StockGroups/_0-1e3e3017-014a-4759-9fc0-0e0c21868d19-0 parquet")
+		in
+		    #"Imported Parquet"
+	lineageTag: f3b8239c-394b-450c-a9f2-43d031af5217
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ProductItemGroup =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Warehouse.StockItemStockGroups")),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (3)", each #"Transform File (3)"([Content])),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File (3)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (3)", Table.ColumnNames(#"Transform File (3)"(#"Sample File (3)"))),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"StockItemStockGroupID", Int64.Type}, {"StockItemID", Int64.Type}, {"StockGroupID", Int64.Type}, {"LastEditedBy", Int64.Type}, {"LastEditedWhen", type datetime}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Source.Name"}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each [StockItemStockGroupID] <> null and [StockItemStockGroupID] <> "")
+		in
+		    #"Filtered Rows1"
+	lineageTag: 8ef8425e-c805-40f4-9e52-7449d37da138
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression POLineItems =
+		let
+		    Source = Snowflake.Databases("dlhdzca-bab11165.snowflakecomputing.com","READONLY"),
+		    FABRIKAM_SUPPLIERS_Database = Source{[Name="FABRIKAM_SUPPLIERS",Kind="Database"]}[Data],
+		    PUBLIC_Schema = FABRIKAM_SUPPLIERS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+		    ORDERLINES_Table = PUBLIC_Schema{[Name="ORDERLINES",Kind="Table"]}[Data]
+		in
+		    ORDERLINES_Table
+	lineageTag: e078f219-cba2-4869-aa56-4976f69917f6
+	queryGroup: SnowflakeData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Invoices =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Sales.Invoices")),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([Folder Path] = "https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Sales.Invoices/")),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File", each #"Transform File"([Content])),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File", Table.ColumnNames(#"Transform File"(#"Sample File"))),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"InvoiceID", Int64.Type}, {"CustomerID", Int64.Type}, {"BillToResellerID", Int64.Type}, {"OrderID", Int64.Type}, {"DeliveryMethodID", Int64.Type}, {"ContactPersonID", Int64.Type}, {"AccountsPersonID", Int64.Type}, {"SalespersonPersonID", Int64.Type}, {"PackedByPersonID", Int64.Type}, {"InvoiceDate", type date}, {"CustomerPurchaseOrderNumber", Int64.Type}, {"IsCreditNote", type logical}, {"CreditNoteReason", type any}, {"Comments", type any}, {"DeliveryInstructions", type text}, {"InternalComments", type any}, {"TotalDryItems", Int64.Type}, {"TotalChillerItems", Int64.Type}, {"DeliveryRun", type any}, {"RunPosition", type any}, {"ReturnedDeliveryData", type text}, {"ConfirmedDeliveryTime", type datetime}, {"ConfirmedReceivedBy", type text}, {"LastEditedBy", Int64.Type}, {"LastEditedWhen", type datetime}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Source.Name"})
+		in
+		    #"Removed Columns"
+	lineageTag: 251068df-42d0-4381-b285-25c7aacc8919
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File' =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Sales.Invoices")),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([Folder Path] = "https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Sales.Invoices/")),
+		    Navigation1 = #"Filtered Rows1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: d0b06361-fca2-4bb7-88ac-304db68617b3
+	queryGroup: 'ADLSData\Transform File from ADLS Base Folder (2)\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: dbcb843e-5179-48e4-b661-a0c3577effed
+	queryGroup: 'ADLSData\Transform File from ADLS Base Folder (2)\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File' =
+		let
+		    Source = Parquet.Document(Parameter1, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+	lineageTag: a186c21d-b662-48ed-b116-8ae62c5b215f
+	queryGroup: 'ADLSData\Transform File from ADLS Base Folder (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform File' =
+		let
+		    Source = (Parameter1 as binary) => let
+		    Source = Parquet.Document(Parameter1, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: 09b11b89-8fd1-431c-826c-caca067364ec
+	queryGroup: 'ADLSData\Transform File from ADLS Base Folder (2)\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression 'Sample File (2)' =
+		let
+		  Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "DateDim")),
+		    Navigation1 = #"Filtered Rows"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: c0560561-d808-4e0b-9736-14b5d1e65327
+	queryGroup: 'ADLSData\Transform File from Date\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter2 = #"Sample File (2)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (2)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 4045830c-4672-4f9a-a70d-f19268692f8e
+	queryGroup: 'ADLSData\Transform File from Date\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File (2)' =
+		let
+		    Source = Parquet.Document(Parameter2, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+	lineageTag: 1c50bb8c-c6e6-4e11-8c7a-3e38e42165ff
+	queryGroup: 'ADLSData\Transform File from Date'
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform File (2)' =
+		let
+		    Source = (Parameter2 as binary) => let
+		    Source = Parquet.Document(Parameter2, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (2)""}" ]
+	lineageTag: 782c024b-a424-400e-a18c-38e44cf80bcc
+	queryGroup: 'ADLSData\Transform File from Date\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression 'Sample File (3)' =
+		let
+		    Source = #"ADLS Base Folder",
+		    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Warehouse.StockItemStockGroups")),
+		    Navigation1 = #"Filtered Rows"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 8eb4a144-3b78-4846-bd21-ac9e81e4f237
+	queryGroup: 'ADLSData\Transform File from ProductItemGroup\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter3 = #"Sample File (3)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (3)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: bb4d598c-7f7e-4895-99d8-14fa6f556b8b
+	queryGroup: 'ADLSData\Transform File from ProductItemGroup\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File (3)' =
+		let
+		    Source = Parquet.Document(Parameter3, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+	lineageTag: d5c2c38f-742e-43be-935d-30667c545102
+	queryGroup: 'ADLSData\Transform File from ProductItemGroup'
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform File (3)' =
+		let
+		    Source = (Parameter3 as binary) => let
+		    Source = Parquet.Document(Parameter3, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (3)""}" ]
+	lineageTag: c0c0c57d-0a28-4bf2-bd91-23a75a7e746e
+	queryGroup: 'ADLSData\Transform File from ProductItemGroup\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression Geo =
+		let
+		  Source = Table.NestedJoin(#"Cities", {"StateProvinceID"}, States, {"StateProvinceID"}, "States", JoinKind.Inner),
+		  #"Expanded States" = Table.ExpandTableColumn(Source, "States", {"StateProvinceID", "StateProvinceCode", "StateProvinceName", "CountryID", "SalesTerritory"}, {"StateProvinceID.1", "StateProvinceCode", "StateProvinceName", "CountryID", "SalesTerritory"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Expanded States",{"StateProvinceID.1"}),
+		  #"Merged queries" = Table.NestedJoin(#"Removed Columns", {"CountryID"}, #"Countries", {"CountryID"}, "Countries", JoinKind.Inner),
+		  #"Expanded Countries" = Table.ExpandTableColumn(#"Merged queries", "Countries", {"CountryName", "FormalName", "IsoAlpha3Code", "IsoNumericCode", "CountryType", "Continent", "Region", "Subregion"}, {"CountryName", "FormalName", "IsoAlpha3Code", "IsoNumericCode", "CountryType", "Continent", "Region", "Subregion"}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Expanded Countries",{"CityID", "CityName", "LatestRecordedPopulation", "StateProvinceCode", "StateProvinceName", "SalesTerritory", "CountryName", "FormalName", "IsoAlpha3Code", "IsoNumericCode", "CountryType", "Continent", "Region", "Subregion"})
+		in
+		    #"Removed Other Columns"
+	lineageTag: ff13c5f8-f4eb-466a-a4d3-9efc50872eb4
+	queryGroup: ADLSData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Supplier =
+		let
+		  Source = Table.NestedJoin(Suppliers, {"SupplierCategoryID"}, SupplierCategories, {"SupplierCategoryID"}, "STG_SUPPLIER_CATEGORIES", JoinKind.LeftOuter),
+		  #"Expanded STG_SUPPLIER_CATEGORIES" = Table.ExpandTableColumn(Source, "STG_SUPPLIER_CATEGORIES", {"SupplierCategoryName"}, {"SupplierCategoryName"}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Expanded STG_SUPPLIER_CATEGORIES",{"SupplierID", "SupplierName", "SupplierCategoryID", "WebsiteURL", "SupplierCategoryName"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"SupplierID", Int64.Type}})
+		in
+		    #"Changed Type"
+	lineageTag: f630e828-7aed-4ea5-9cf8-24eedab5ae2a
+	queryGroup: SnowflakeData
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

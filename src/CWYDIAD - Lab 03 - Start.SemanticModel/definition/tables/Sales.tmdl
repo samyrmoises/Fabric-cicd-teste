@@ -1,0 +1,402 @@
+table Sales
+	lineageTag: ed712386-b4cc-4f53-975e-2d5f103af1e3
+
+	measure 'Avg Order' = DIVIDE([Sales], [Sales Orders])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 823e7d72-38b4-4d22-bc37-6ed70a728eb5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Gross Margin' = SUM(Sales[LineProfit])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c851131f-ec0c-48d7-aac6-39701d152b23
+
+	measure 'Gross Margin %' = DIVIDE([Gross Margin], [Sales])
+		formatString: 0%;-0%;0%
+		lineageTag: 3c1cc2e3-e54e-495a-8cde-ab8cfa02f3d2
+
+	measure Sales = SUM(Sales[Sales Amount])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b32ceafe-42a8-4ca1-a57e-4efb2b822cef
+
+	measure 'Sales Orders' = DISTINCTCOUNT(Sales[InvoiceID])
+		formatString: #,0
+		lineageTag: bf70ca6c-4dc1-4004-bb3e-005d5e35e4f0
+
+	measure 'Sales Year over Year %' = ```
+			
+				VAR __PREV_YEAR = CALCULATE([Sales], DATEADD('Date'[Date].[Date], -1, YEAR))
+				RETURN
+					DIVIDE([Sales] - __PREV_YEAR, __PREV_YEAR)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 488e26f1-ed09-49a8-a38b-84b011ba6e77
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "YearOverYear"
+				}
+
+		changedProperty = FormatString
+
+	measure 'Highest Selling Product Sales' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,
+			        ALL('Product'),
+			        [Sales],
+			        DESC
+			      )
+			    VAR TopProductID =
+			      MAXX(TopProduct, 'Product'[StockItemID])
+			    RETURN
+			      CALCULATE(
+			        [Sales],
+			        'Product'[StockItemID] = TopProductID
+			      )
+			
+			
+			```
+		lineageTag: 88a62e62-60a4-4e19-a965-42b13a24530a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales Best Selling' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,                  // Retrieve only the top product
+			        ALL('Product'),     // Consider all products in the model
+			        [Sales],            // Rank products by the total sales measure
+			        DESC                // Descending order so that the best selling comes first
+			      )
+			    VAR TopProductID =
+			      MAXX(
+			        TopProduct, 
+			        'Product'[StockItemID]  // Retrieve the StockItemID for the top product
+			      )
+			    RETURN
+			      CALCULATE(
+			        [Sales],
+			        'Product'[StockItemID] = TopProductID  // Filter Sales measure by the best selling product
+			      )
+			
+			
+			```
+		lineageTag: ed6c75b1-5db0-4590-a16a-d52e0f93b77d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Best Selling Units Sold' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,
+			        ALL('Product'),  // Consider all products without any filter
+			        [Sales],         // Use the Sales measure to determine ranking
+			        DESC             // Descending order to get the best selling product
+			      )
+			    VAR TopProductID =
+			      MAXX(TopProduct, 'Product'[StockItemID])  // Retrieve the StockItemID for the top product
+			    RETURN
+			      CALCULATE(
+			        SUM(Sales[Quantity]),  // Sum of units sold
+			        'Product'[StockItemID] = TopProductID  // Filter for the best selling product
+			      )
+			
+			
+			```
+		formatString: 0
+		lineageTag: 8fc96b3c-8570-4202-83f6-836bc2de0b5c
+
+	measure 'Top units sold unit count' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,                    // Retrieve only the top product based on units sold
+			        ALL('Product'),       // Consider all products regardless of filters
+			        [Total Units Sold],              // Measure that sums Sales[Quantity] giving total units sold per product
+			        DESC                  // Order descending to get the product with the most units sold
+			      )
+			    // Get the StockItemID of the top product
+			    VAR TopProductID = MAXX(TopProduct, 'Product'[StockItemID])
+			    // Calculate the total units sold for the product with StockItemID equal to TopProductID
+			    RETURN
+			      CALCULATE(
+			        [Total Units Sold],
+			        'Product'[StockItemID] = TopProductID
+			      )
+			
+			
+			```
+		formatString: 0
+		lineageTag: f0a6c773-bc3f-40e8-a273-a7ccf582ba5b
+
+	measure 'Total Sales of Top Selling Unit' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,              // Retrieve only the top product based on units sold
+			        ALL('Product'), // Consider all products without filters
+			        [Total Units Sold],        // Use the [Units] measure to rank products by total units sold
+			        DESC            // Descending order to pick the product with the most units sold
+			      )
+			  // Get the StockItemID of the top product
+			  VAR TopProductID =
+			      MAXX(TopProduct, 'Product'[StockItemID])
+			  RETURN
+			    CALCULATE(
+			      [Sales],
+			      'Product'[StockItemID] = TopProductID  // Filter Sales measure for the best selling product
+			    )
+			
+			
+			```
+		lineageTag: cc9aabe9-3090-4840-bfb2-c489a89789be
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Profit of Best Selling Item' = ```
+			
+			    VAR TopProduct =
+			      TOPN(
+			        1,
+			        ALL('Product'),
+			        [Sales],
+			        DESC
+			      )
+			    VAR TopProductID =
+			      MAXX(TopProduct, 'Product'[StockItemID])
+			    RETURN
+			      CALCULATE(
+			        [Gross Margin],
+			        'Product'[StockItemID] = TopProductID
+			      )
+			      
+			
+			```
+		lineageTag: dd9e2249-382b-443b-947e-1742d214096c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Trend Icon' = ```
+			
+			    IF(
+			      [Sales Year over Year %] > 0,  // If sales year-over-year growth is positive
+			      "↑",              // Return up arrow
+			      "↓"               // Otherwise, return down arrow
+			    )
+			
+			```
+		lineageTag: 07fee67e-3e23-4983-a65d-e484eda2ad8d
+
+	measure 'Month over Month Sales Change' = ```
+			
+			    [Sales] - 
+			    
+			    CALCULATE(
+			      [Sales],
+			      PARALLELPERIOD('Date'[Date], -1, MONTH) // Shift the date context one month back
+			    )
+			
+			```
+		lineageTag: ff9e99d8-2bad-4f94-8206-9c2076f774e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Sales2 = ```
+			
+			
+			SUM(Sales[Quantity])
+			  
+			
+			```
+		formatString: 0
+		lineageTag: 959ef3de-acdf-45bc-b7ce-38fcad99a43b
+
+	measure SalesNet = ```
+			
+			      SUM('Sales'[Sales Amount]) - SUM('Sales'[UnitPrice])
+			      
+			
+			```
+		lineageTag: 81642ede-a6bc-4879-9cf3-cc3fe37b4e4c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure SalesExtendedPrice = ```
+			
+			    SUMX(
+			      'Sales',
+			      'Sales'[ExtendedPrice] * 'Sales'[UnitPrice]
+			    )
+			
+			```
+		lineageTag: dcae929e-b2f9-4946-9f2b-c61d29715c79
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Units Sold' = ```
+			SUM('Sales'[Quantity])
+			
+			```
+		formatString: #,0
+		lineageTag: 12f517e6-2c7e-42b2-9343-b4979ac258f3
+
+	measure 'Distinct Products Sold' = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(Sales[StockItemID])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 5b752064-9035-4350-bbc5-204300a2bbc9
+
+	column InvoiceLineID
+		dataType: int64
+		formatString: 0
+		lineageTag: af3969c0-75c6-4167-afe8-98e2a48c0504
+		summarizeBy: count
+		sourceColumn: InvoiceLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceID
+		dataType: int64
+		formatString: 0
+		lineageTag: dcd8fb48-4ff7-4676-9ff9-98fb731dfcfb
+		summarizeBy: count
+		sourceColumn: InvoiceID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StockItemID
+		dataType: int64
+		formatString: 0
+		lineageTag: ed19e16d-34b2-43e1-b3c3-c3d95e33a173
+		summarizeBy: none
+		sourceColumn: StockItemID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: ef50e578-b63d-4d3c-965b-5a74ea0f8df1
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: double
+		lineageTag: cfb1e9ef-5d45-4cc5-9db9-4fd3fbedb8fa
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TaxRate
+		dataType: int64
+		formatString: 0
+		lineageTag: daac86a4-edc4-4463-98dc-22ce70a47c4e
+		summarizeBy: sum
+		sourceColumn: TaxRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxAmount
+		dataType: double
+		lineageTag: 4b7d33d5-dd98-42a1-8a93-026844357c44
+		summarizeBy: sum
+		sourceColumn: TaxAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ResellerID
+		dataType: int64
+		formatString: 0
+		lineageTag: fc5c8bee-49c3-43fb-a29b-55b80f4df117
+		summarizeBy: none
+		sourceColumn: ResellerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalespersonPersonID
+		dataType: int64
+		formatString: 0
+		lineageTag: 6baadb3b-820f-4304-9b83-059daba995a7
+		summarizeBy: count
+		sourceColumn: SalespersonPersonID
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 86c99b3f-8dc6-442c-aa71-4a100771cfad
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LineProfit
+		dataType: double
+		lineageTag: 9355f9b2-01a5-4ce6-b099-6b28929ad559
+		summarizeBy: sum
+		sourceColumn: LineProfit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ExtendedPrice
+		dataType: double
+		lineageTag: 9fa02b9c-45ae-4ce3-bc56-eaf1d18a99b7
+		summarizeBy: sum
+		sourceColumn: ExtendedPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Amount'
+		dataType: double
+		lineageTag: d0f24671-7944-4335-99ea-1170a4e62177
+		summarizeBy: sum
+		sourceColumn: Sales Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales = m
+		mode: import
+		queryGroup: ADLSData
+		source =
+				let
+				  Source = Table.NestedJoin(InvoiceLineItems, {"InvoiceID"}, Invoices, {"InvoiceID"}, "Invoices", JoinKind.Inner),
+				  #"Expanded Invoice" = Table.ExpandTableColumn(Source, "Invoices", {"CustomerID", "BillToCustomerID", "SalespersonPersonID", "InvoiceDate"}, {"CustomerID", "BillToCustomerID", "SalespersonPersonID", "InvoiceDate"}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Expanded Invoice",{"InvoiceLineID", "InvoiceID", "StockItemID", "Quantity", "UnitPrice", "TaxRate", "TaxAmount", "LineProfit", "ExtendedPrice", "CustomerID", "SalespersonPersonID", "InvoiceDate"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"CustomerID", "ResellerID"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"ResellerID"}, Reseller, {"ResellerID"}, "Customer", JoinKind.Inner),
+				    #"Added Custom" = Table.AddColumn(#"Merged Queries", "Sales Amount", each [ExtendedPrice] - [TaxAmount]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Sales Amount", type number}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Customer"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

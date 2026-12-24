@@ -1,0 +1,59 @@
+table People
+	lineageTag: 0ac89544-e6df-43e1-8447-7d12c750c7a3
+
+	column PersonID
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a988e61-118f-40c9-826a-7c9a8f9dce97
+		summarizeBy: count
+		sourceColumn: PersonID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullName
+		dataType: string
+		lineageTag: a6b2487e-4ec2-4753-9758-1eff3c425696
+		summarizeBy: none
+		sourceColumn: FullName
+
+		annotation SummarizationSetBy = Automatic
+
+	column PreferredName
+		dataType: string
+		lineageTag: fbea232f-ae8a-4a6a-b2a5-a38fb9016524
+		summarizeBy: none
+		sourceColumn: PreferredName
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsSalesperson
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b18a0add-d835-4fcf-81b2-f46f4844f255
+		summarizeBy: none
+		sourceColumn: IsSalesperson
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmailAddress
+		dataType: string
+		lineageTag: d2accf7c-ecef-40a8-8bf3-2fb251bbc71a
+		summarizeBy: none
+		sourceColumn: EmailAddress
+
+		annotation SummarizationSetBy = Automatic
+
+	partition People = m
+		mode: import
+		queryGroup: SharepointData
+		source =
+				let
+				    Source = Sql.Database("faiad-pw.database.windows.net", "FAIAD-ODL"),
+				    dbo_People = Source{[Schema="dbo",Item="People"]}[Data]
+				in
+				    dbo_People
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

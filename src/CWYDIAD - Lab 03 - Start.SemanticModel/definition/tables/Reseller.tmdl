@@ -1,0 +1,275 @@
+table Reseller
+	lineageTag: a8be753a-b103-4cd3-8204-1da8db46ddf9
+
+	measure 'Sales by reseller' = ```
+			
+			VAR StartDate = DATE(2022, 12, 1)
+			VAR EndDate   = EOMONTH(StartDate, 0)
+			VAR Ranked =
+			    TOPN (
+			        1,
+			        ADDCOLUMNS (
+			            ALL ( 'Reseller'[ResellerName] ),
+			            "Total Sales",
+			                CALCULATE (
+			                    [Sales],
+			                    DATESBETWEEN ( 'Date'[Date], StartDate, EndDate )
+			                )
+			        ),
+			        [Total Sales], DESC
+			    )
+			RETURN
+			    MAXX ( Ranked, 'Reseller'[ResellerName] )
+			
+			```
+		lineageTag: 629e7731-d452-4865-b4f9-51fe31f28174
+
+	measure 'Reseller Sales' = ```
+			
+			    VAR TopResellerTable = 
+			      TOPN(
+			        1, 
+			        ALL('Reseller'),
+			        CALCULATE([Sales]),  // Compute total overall sales per reseller
+			        DESC
+			      )
+			    RETURN
+			      MAXX(TopResellerTable, 'Reseller'[ResellerName])
+			      
+			
+			```
+		lineageTag: 84ece6c2-caf6-4690-b6a9-832c52bb33a5
+
+	column PostalCityID
+		dataType: int64
+		formatString: 0
+		lineageTag: 55924e83-e041-4482-8389-647b179e4205
+		summarizeBy: count
+		sourceColumn: PostalCityID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhoneNumber
+		dataType: string
+		lineageTag: 5ad0408c-a63b-45d5-9e48-6ed65a4460d1
+		summarizeBy: none
+		sourceColumn: PhoneNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column FaxNumber
+		dataType: string
+		lineageTag: fca86157-1aab-44df-9e40-8d8fec4b7874
+		summarizeBy: none
+		sourceColumn: FaxNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column WebsiteURL
+		dataType: string
+		lineageTag: 40915252-05f7-450e-a135-d8a6244a526a
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: WebsiteURL
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryAddressLine1
+		dataType: string
+		lineageTag: d4abe8da-1e8b-496a-a911-b55ff589a4c3
+		summarizeBy: none
+		sourceColumn: DeliveryAddressLine1
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryAddressLine2
+		dataType: string
+		lineageTag: ca8a9d31-151f-4ae0-8567-ed09b0706b11
+		summarizeBy: none
+		sourceColumn: DeliveryAddressLine2
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryPostalCode
+		dataType: int64
+		formatString: 0
+		lineageTag: 05ae32e7-a237-43f9-a820-8ba4aed0f3df
+		dataCategory: PostalCode
+		summarizeBy: count
+		sourceColumn: DeliveryPostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostalAddressLine1
+		dataType: string
+		lineageTag: b5eeb7a0-0f61-41bd-a7e7-3fc14e7f56a3
+		summarizeBy: none
+		sourceColumn: PostalAddressLine1
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostalAddressLine2
+		dataType: string
+		lineageTag: 9c502b40-aa71-499a-830d-f191d2ae2260
+		summarizeBy: none
+		sourceColumn: PostalAddressLine2
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostalPostalCode
+		dataType: int64
+		formatString: 0
+		lineageTag: 065e4ec7-eb80-48dd-b2f0-8c33503634cd
+		dataCategory: PostalCode
+		summarizeBy: count
+		sourceColumn: PostalPostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerID
+		dataType: int64
+		formatString: 0
+		lineageTag: 51eee977-97bc-4b08-9dfd-78a29a2431e7
+		summarizeBy: none
+		sourceColumn: ResellerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerName
+		dataType: string
+		lineageTag: 7f7eb761-0eb9-4c91-b253-5d4bb5fe1800
+		summarizeBy: none
+		sourceColumn: ResellerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerCompany
+		dataType: string
+		lineageTag: 5d219322-d13c-469a-a65a-bfaaa7e661be
+		summarizeBy: none
+		sourceColumn: ResellerCompany
+
+		annotation SummarizationSetBy = Automatic
+
+	column CityName
+		dataType: string
+		lineageTag: d1dcdb0a-19bd-4fc2-a598-2de4cca70bca
+		summarizeBy: none
+		sourceColumn: CityName
+
+		annotation SummarizationSetBy = Automatic
+
+	column StateProvinceCode
+		dataType: string
+		lineageTag: 0e1928b2-33cd-4a10-be68-7c2c9107eb68
+		summarizeBy: none
+		sourceColumn: StateProvinceCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: a4a3a366-8d05-407a-81f5-0a145b084ec9
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesTerritory
+		dataType: string
+		lineageTag: 0f100a6b-f0bc-4b0a-ac37-63c72562b52b
+		summarizeBy: none
+		sourceColumn: SalesTerritory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 444bc98b-0d55-40dc-a1bd-592bd1a73e38
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column FormalName
+		dataType: string
+		lineageTag: 35ad3ff3-9341-4648-9f4f-2ddc0aac72c3
+		summarizeBy: none
+		sourceColumn: FormalName
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsoAlpha3Code
+		dataType: string
+		lineageTag: 2f46a9a9-26fa-4d1b-b490-f3a34ae38ed2
+		summarizeBy: none
+		sourceColumn: IsoAlpha3Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsoNumericCode
+		dataType: int64
+		formatString: 0
+		lineageTag: 70ed3fed-a61e-4b4e-95e6-eab09d4292f1
+		summarizeBy: count
+		sourceColumn: IsoNumericCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryType
+		dataType: string
+		lineageTag: c7e0e92d-7ee0-483f-a831-94ca6b4c0897
+		summarizeBy: none
+		sourceColumn: CountryType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Continent
+		dataType: string
+		lineageTag: 5c00bcb0-72ee-4f76-9a2a-e40a31f7e553
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: cfe892cb-535a-4e41-9849-8e81b81d4bf0
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subregion
+		dataType: string
+		lineageTag: 60a0c8b1-c780-4d3b-8501-8f9121edf495
+		summarizeBy: none
+		sourceColumn: Subregion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Reseller = m
+		mode: import
+		queryGroup: ADLSData
+		source =
+				let
+				    Source = #"ADLS Base Folder",
+				    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "Sales.Customers")),
+				    #"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Sales Customers/_0-a021ff4b-dc2e-4102-8762-493c47373833-0 parquet" = #"Filtered Rows"{[#"Folder Path"="https://stvnextblobstorage.dfs.core.windows.net/fabrikam-sales/Delta-Parquet-Format-FY25/Sales.Customers/",Name="0-f46fcf7b-0f8c-4890-ad56-c4317df64e0e-0.parquet"]}[Content],
+				    #"Imported Parquet" = Parquet.Document(#"https://stvnextblobstorage dfs core windows net/fabrikam-sales/Delta-Parquet-Format/Sales Customers/_0-a021ff4b-dc2e-4102-8762-493c47373833-0 parquet"),
+				    #"Merged Queries" = Table.NestedJoin(#"Imported Parquet", {"BuyingGroupID"}, BuyingGroups, {"BuyingGroupID"}, "BuyingGroup", JoinKind.Inner),
+				    #"Expanded BuyingGroup" = Table.ExpandTableColumn(#"Merged Queries", "BuyingGroup", {"BuyingGroupName"}, {"BuyingGroupName"}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Expanded BuyingGroup",{"ResellerID", "ResellerName", "PostalCityID", "PhoneNumber", "FaxNumber", "WebsiteURL", "DeliveryAddressLine1", "DeliveryAddressLine2", "DeliveryPostalCode", "PostalAddressLine1", "PostalAddressLine2", "PostalPostalCode", "BuyingGroupName"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"BuyingGroupName", "ResellerCompany"}, {"ResellerName", "ResellerName"}}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Renamed Columns", {"PostalCityID"}, Geo, {"CityID"}, "Geo", JoinKind.LeftOuter),
+				    #"Expanded Geo" = Table.ExpandTableColumn(#"Merged Queries1", "Geo", {"CityName", "StateProvinceCode", "StateProvinceName", "SalesTerritory", "CountryName", "FormalName", "IsoAlpha3Code", "IsoNumericCode", "CountryType", "Continent", "Region", "Subregion"}, {"CityName", "StateProvinceCode", "StateProvinceName", "SalesTerritory", "CountryName", "FormalName", "IsoAlpha3Code", "IsoNumericCode", "CountryType", "Continent", "Region", "Subregion"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded Geo",{{"StateProvinceName", "State"}, {"CountryName", "Country"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

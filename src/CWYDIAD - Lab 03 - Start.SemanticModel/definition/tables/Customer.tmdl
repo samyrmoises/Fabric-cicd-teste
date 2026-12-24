@@ -1,0 +1,123 @@
+table Customer
+	lineageTag: ef049db7-7027-4c3d-af2f-68a99b7235b0
+
+	column CustomerID
+		dataType: string
+		lineageTag: f032916c-7792-49e0-8be8-2fc7c0005b88
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Address
+		dataType: string
+		lineageTag: 3c2cac13-dc80-4f62-a62b-d24a8848a1a6
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: fbf15942-bd7f-48b9-a3b1-279630c0fb9d
+		summarizeBy: average
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = User
+
+	column BrandAffinity
+		dataType: string
+		lineageTag: b2a6a04d-bfa1-42c7-b427-379e3674bf01
+		summarizeBy: none
+		sourceColumn: BrandAffinity
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 19c7f51a-51e9-4959-b01e-5014c11090df
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 30599b26-7761-4676-b75a-69eef2243a35
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullName
+		dataType: string
+		lineageTag: fd1ca5b7-76e5-436e-b126-0a1beaf16789
+		summarizeBy: none
+		sourceColumn: FullName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Generation
+		dataType: string
+		lineageTag: b5785a42-e265-4c5f-9ada-6931e5743250
+		summarizeBy: none
+		sourceColumn: Generation
+
+		annotation SummarizationSetBy = Automatic
+
+	column InterestAffinity1
+		dataType: string
+		lineageTag: ea2af375-e5a3-41d0-8d37-ff4afa3af9a3
+		summarizeBy: none
+		sourceColumn: InterestAffinity1
+
+		annotation SummarizationSetBy = Automatic
+
+	column InterestAffinity2
+		dataType: string
+		lineageTag: 1a9bc4ca-1e2f-4df4-a989-a38c1984fb96
+		summarizeBy: none
+		sourceColumn: InterestAffinity2
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerID
+		dataType: int64
+		formatString: 0
+		lineageTag: 05e8ec30-cc6b-43dc-a3f0-953cda0dbc12
+		summarizeBy: none
+		sourceColumn: ResellerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: cd5b14b2-b349-4a40-bc13-3dea7648e2aa
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZipCode
+		dataType: string
+		lineageTag: b2a9b3a3-995c-4c9f-94f2-48cabb1a0e47
+		summarizeBy: none
+		sourceColumn: ZipCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		queryGroup: SharepointData
+		source =
+				let
+				    Source = Sql.Database("faiad-pw.database.windows.net", "FAIAD-ODL"),
+				    dbo_Customer = Source{[Schema="dbo",Item="Customer"]}[Data]
+				in
+				    dbo_Customer
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

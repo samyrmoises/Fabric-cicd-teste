@@ -1,0 +1,44 @@
+relationship d51fafcc-f4e3-4179-808b-6f00aa86c8b6
+	fromColumn: Sales.StockItemID
+	toColumn: Product.StockItemID
+
+relationship b0835b4d-217d-4b83-a73e-7593f0e6da88
+	fromColumn: 'Purchase Orders'.StockItemID
+	toColumn: Product.StockItemID
+
+relationship 6e8fe7a7-c9cf-4229-9946-b9f3cf8ddfe6
+	fromColumn: Sales.ResellerID
+	toColumn: Reseller.ResellerID
+
+relationship 9ecb5c43-e0a6-4cb1-9ffa-9380273bc707
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Purchase Orders'.ExpectedDeliveryDate
+	toColumn: LocalDateTable_26f52010-5d90-4c5c-83d1-f853724817b0.Date
+
+relationship 5a66da84-bb31-483b-aab8-30bc613d845c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.Date
+	toColumn: LocalDateTable_d5d93083-b295-4a13-972e-d3b526636400.Date
+
+relationship bfd7528b-c4e8-4f34-8f2e-e9ec4ab5a841
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.StartOfMonth
+	toColumn: LocalDateTable_ee7963ef-1821-445f-8c31-2b70951dc67b.Date
+
+relationship da7acc85-7393-233a-3b89-0664143b2ac0
+	fromColumn: Sales.InvoiceDate
+	toColumn: Date.Date
+
+relationship 17f2032b-a3b1-ce98-e3db-34b9861c2414
+	fromColumn: 'Purchase Orders'.OrderDate
+	toColumn: Date.Date
+
+relationship c340775e-ad49-9c39-7462-fa17e4ef6bcf
+	crossFilteringBehavior: bothDirections
+	fromColumn: ProductDetails.StockItemID
+	toColumn: Product.StockItemID
+
+relationship AutoDetected_c9543648-ef1f-44ab-9551-3954f68bdcfb
+	fromColumn: Customer.ResellerID
+	toColumn: Reseller.ResellerID
+

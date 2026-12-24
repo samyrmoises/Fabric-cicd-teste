@@ -1,0 +1,66 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup ADLSData
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup SnowflakeData
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup SharepointData
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'ADLSData\Transform File from ADLS Base Folder (2)'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'ADLSData\Transform File from ADLS Base Folder (2)\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'ADLSData\Transform File from Date'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'ADLSData\Transform File from Date\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'ADLSData\Transform File from ProductItemGroup'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'ADLSData\Transform File from ProductItemGroup\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["ADLS Base Folder","Cities","Countries","States","Geo","Product","ProductGroups","ProductItemGroup","ProductDetails","Invoices","InvoiceLineItems","Sales","Reseller","BuyingGroups","SupplierCategories","Suppliers","Supplier","Date","Purchase Orders","POLineItems","Sample File","Parameter1","Transform Sample File","Transform File","Sample File (2)","Parameter2","Transform Sample File (2)","Transform File (2)","Sample File (3)","Parameter3","Transform Sample File (3)","Transform File (3)","Customer","People"]
+
+annotation PBI_ProTooling = ["DaxCopilot_Change_Accepted_In_Desktop","DaxQueryView_Desktop","TMDLView_Desktop","Copilot","CopilotMeasureDescriptions","DevMode"]
+
+ref table Product
+ref table Sales
+ref table Reseller
+ref table 'Purchase Orders'
+ref table Date
+ref table ProductDetails
+ref table DateTableTemplate_f0f8abcf-79a8-4914-adcb-eda52d0258f6
+ref table LocalDateTable_26f52010-5d90-4c5c-83d1-f853724817b0
+ref table LocalDateTable_d5d93083-b295-4a13-972e-d3b526636400
+ref table LocalDateTable_ee7963ef-1821-445f-8c31-2b70951dc67b
+ref table Customer
+ref table People
+
+ref cultureInfo en-US
+

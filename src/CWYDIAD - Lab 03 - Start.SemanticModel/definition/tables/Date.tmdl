@@ -1,0 +1,119 @@
+table Date
+	lineageTag: 6754d809-6ec2-4f1c-ba18-bb31d5aab332
+
+	column Date
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: c4b157a9-c861-497c-aed9-5ebfe02064df
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 5a66da84-bb31-483b-aab8-30bc613d845c
+			defaultHierarchy: LocalDateTable_d5d93083-b295-4a13-972e-d3b526636400.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f636487f-b4d0-4a2c-b42a-c736415a76ba
+		summarizeBy: sum
+		sourceColumn: Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 50d98adf-7415-4b51-b407-6088b0952cf3
+		summarizeBy: sum
+		sourceColumn: Month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f910abc-6acf-4a90-8924-2354724ded40
+		summarizeBy: sum
+		sourceColumn: Quarter
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: e7512bb5-c3ff-4865-9343-b6c1db0086d5
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: Month
+
+		changedProperty = IsHidden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameShort
+		dataType: string
+		lineageTag: c4185023-2aa9-4b51-ae49-049c3e2aec6c
+		summarizeBy: none
+		sourceColumn: MonthNameShort
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartOfMonth
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 073fbb39-2343-4ba4-b0d0-934ac4b644e7
+		summarizeBy: none
+		sourceColumn: StartOfMonth
+
+		variation Variation
+			isDefault
+			relationship: bfd7528b-c4e8-4f34-8f2e-e9ec4ab5a841
+			defaultHierarchy: LocalDateTable_ee7963ef-1821-445f-8c31-2b70951dc67b.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Date = m
+		mode: import
+		queryGroup: ADLSData
+		source =
+				let
+				  Source = #"ADLS Base Folder",
+				    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Folder Path], "DateDim")),
+				    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows", each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (2)", each #"Transform File (2)"([Content])),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File (2)"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (2)", Table.ColumnNames(#"Transform File (2)"(#"Sample File (2)"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"Date", type date}, {"Year", Int64.Type}, {"Month", Int64.Type}, {"Quarter", Int64.Type}, {"MonthName", type text}, {"MonthNameShort", type text}, {"StartOfMonth", type date}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Source.Name"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each [Date] <> null and [Date] <> "")
+				in
+				    #"Filtered Rows1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
