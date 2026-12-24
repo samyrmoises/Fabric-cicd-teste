@@ -1,0 +1,5 @@
+find_replace:
+  - find_value: "SEM-FONTE-NESTE-TESTE"
+    replace_value:
+      prod: "SEM-FONTE-NESTE-TESTE-PROD"
+    item_type: "SemanticModel"
